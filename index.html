@@ -163,7 +163,7 @@
       border-radius: 12px;
       padding: 10px 12px;
       font-weight: 540;
-      transition: .18s
+      transition: color .3s ease-out, background-color .2s var(--curva)
     }
 
     .nav-item .nav-emoji {
@@ -429,7 +429,7 @@
       color: var(--muted);
       padding: 6px 12px;
       font-size: 11px;
-      transition: .15s
+      transition: color .2s var(--curva), background-color .2s var(--curva), border-color .2s var(--curva)
     }
 
     .quick .chip:hover {
@@ -661,7 +661,7 @@
       place-items: center;
       border-radius: 8px;
       opacity: 0;
-      transition: .15s
+      transition: opacity .25s var(--curva), color .2s var(--curva), background-color .2s var(--curva)
     }
 
     .fav.is-fav {
@@ -759,7 +759,7 @@
       z-index: 9;
       opacity: 0;
       pointer-events: none;
-      transition: opacity .22s
+      transition: opacity .35s var(--curva)
     }
 
     .veil.visible {
@@ -779,7 +779,7 @@
       z-index: 10;
       box-shadow: var(--shadow);
       transform: translateX(105%);
-      transition: transform .26s cubic-bezier(.2, .8, .2, 1);
+      transition: transform .55s var(--curva);
       padding: 27px;
     }
 
@@ -949,7 +949,7 @@
       padding: 11px 17px;
       font-size: 12px;
       font-weight: 750;
-      transition: opacity .2s, transform .2s;
+      transition: opacity .45s var(--curva), transform .55s var(--curva);
       white-space: nowrap;
       max-width: 90vw;
       overflow: hidden;
@@ -1230,7 +1230,7 @@
       -webkit-mask-image: url("https://cdn.jsdelivr.net/gh/technonyte00/sf-symbols@main/icons/star-fill.svg");
       mask-image: url("https://cdn.jsdelivr.net/gh/technonyte00/sf-symbols@main/icons/star-fill.svg")
     }
-    .nav-item.active { background: #eef4ff; color: #1d4ed8; font-weight: 650 }
+    .nav-item.active { background: transparent; color: #1d4ed8; font-weight: 650 }
     .sidebar-note { margin: 23px 4px 0; border-radius: 9px; background: var(--field); padding: 12px }
     .main:before { display: none }
     .topbar { height: 60px; background: color-mix(in srgb, var(--panel) 94%, transparent); backdrop-filter: blur(8px); padding: 0 clamp(20px, 4vw, 46px); border-bottom-color: var(--line) }
@@ -1257,7 +1257,7 @@
     .controls { align-items: flex-start; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line-soft) }
     .segment { padding: 3px; border-radius: 7px; background: var(--field); border: 0 }
     .segment button { padding: 6px 10px; border-radius: 5px; font-size: 11px }
-    .segment button.active { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(16,24,40,.12) }
+    .segment button.active { background: transparent; color: var(--text); box-shadow: none }
     .select { border-radius: 7px; padding: 8px 10px; background: var(--panel) }
     .filter-panel { margin-bottom: 16px; padding: 10px 12px; border-radius: 8px; background: #fbfcfd }
     .grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 10px }
@@ -1293,24 +1293,85 @@
     body.light {
       --bg: #f7f8fa; --sidebar: #ffffff; --panel: #ffffff; --panel-hover: #f3f5f8; --field: #f0f2f5;
       --line: #dfe3e8; --line-soft: #e9ecf0; --text: #20242b; --muted: #667085; --faint: #98a2b3;
-      --accent: #2563eb; --accent-rgb: 37, 99, 235; --accent-ink: #ffffff
+      --accent: #2563eb; --accent-rgb: 37, 99, 235; --accent-ink: #ffffff;
       color-scheme: light
     }
 
     body:not(.light) {
       --bg: #0b0b0c; --sidebar: #101012; --panel: #151517; --panel-hover: #1b1b1f; --field: #202024;
       --line: #2b2b30; --line-soft: #222226; --text: #f5f5f6; --muted: #a1a1aa; --faint: #707078;
-      --accent: #a5b4fc; --accent-rgb: 165, 180, 252; --accent-ink: #11111a
+      --accent: #a5b4fc; --accent-rgb: 165, 180, 252; --accent-ink: #11111a;
       color-scheme: dark
     }
 
-    body:not(.light) .nav-item.active { background: rgba(165, 180, 252, .13); color: var(--accent) }
+    body:not(.light) .nav-item.active { color: var(--accent) }
     body:not(.light) .filter-panel { background: #111113 }
     body:not(.light) .symbol-card:hover { border-color: #555563; box-shadow: 0 6px 18px rgba(0,0,0,.24) }
     body:not(.light) .glyph { background: #d7defd }
     body:not(.light) .name { color: #c4c4cc }
     body:not(.light) .stats { border-color: var(--line) }
     body:not(.light) .sidebar-note { background: #171719 }
+
+    /* Movimiento. Curvas y tiempos tomados como referencia de antiwebslop.com */
+    :root {
+      --curva: cubic-bezier(.165, .84, .44, 1);
+      --curva-flecha: cubic-bezier(.2, 1, .25, 1)
+    }
+
+    /* Píldora: el fondo del filtro activo se desliza hasta el nuevo */
+    #nav, .segment { position: relative; isolation: isolate }
+    .pildora {
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      left: 0;
+      border-radius: 7px;
+      background: #eef4ff;
+      pointer-events: none;
+      transition: transform .59s var(--curva), width .59s var(--curva), height .59s var(--curva)
+    }
+    body:not(.light) #nav .pildora { background: rgba(165, 180, 252, .13) }
+    .segment .pildora { border-radius: 5px; background: var(--panel); box-shadow: 0 1px 2px rgba(16, 24, 40, .12) }
+    .segment button { transition: color .3s ease-out }
+
+    /* Entrada del hero: una sola vez, al cargar */
+    @keyframes entra-sube { from { opacity: 0; filter: blur(7px); transform: translateY(20px) } }
+    .hero > * { animation: entra-sube .9s var(--curva) var(--d, 0s) backwards }
+    .hero > :nth-child(2) { --d: .06s }
+    .hero > :nth-child(3) { --d: .12s }
+    .hero > :nth-child(4) { --d: .18s }
+    .hero > :nth-child(5) { --d: .24s }
+
+    /* Flecha: sale por la esquina y entra otra desde la opuesta */
+    .flecha { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; line-height: inherit }
+    .flecha i { display: block; font-style: normal; transition: transform .62s var(--curva-flecha) }
+    .flecha i + i { position: absolute; inset: 0; transform: translate(-100%, 100%) }
+    a:focus-visible .flecha i:first-child { transform: translate(100%, -100%) }
+    a:focus-visible .flecha i + i { transform: none; transition-delay: 80ms }
+    @media (hover: hover) {
+      a:hover .flecha i:first-child { transform: translate(100%, -100%) }
+      a:hover .flecha i + i { transform: none; transition-delay: 80ms }
+    }
+
+    /* Tilde al copiar y estrella al guardar */
+    @keyframes entra-tilde { from { opacity: 0; scale: .4 } }
+    .tilde { display: inline-block; width: 1em; height: 1em; flex: none; vertical-align: -.12em; margin-right: 5px; animation: entra-tilde .4s var(--curva) }
+    .card-copy { transition: opacity .25s var(--curva), color .2s var(--curva) }
+    .card-copy.listo { opacity: 1; color: var(--accent) }
+    .fav.recien::before { animation: entra-tilde .4s var(--curva) }
+
+    @keyframes entra-aviso { from { opacity: 0; translate: 0 -4px } }
+    .reset-inline:not([hidden]) { animation: entra-aviso .2s var(--curva) }
+
+    /* Ícono que viaja de la tarjeta al panel */
+    .viajero { position: fixed; z-index: 11; margin: 0; pointer-events: none; transition: none }
+    .drawer-preview .glyph.en-viaje { visibility: hidden }
+
+    /* Cambio de tema: fundido de la página entera */
+    @keyframes entra-tema { from { opacity: 0 } }
+    :root[data-cambiando-tema] * { transition: none !important }
+    :root[data-cambiando-tema]::view-transition-old(root) { animation: none; mix-blend-mode: normal }
+    :root[data-cambiando-tema]::view-transition-new(root) { animation: entra-tema .6s cubic-bezier(.4, 0, .2, 1) both; mix-blend-mode: normal }
 
     @media(prefers-reduced-motion:reduce) {
 
@@ -1336,7 +1397,7 @@
       <div class="sidebar-note"><strong>Hecho para Expo</strong>
         <p>Seleccioná cualquier símbolo y copiá su nombre para usarlo en <code>expo-symbols</code>.</p><a
           href="https://docs.expo.dev/versions/latest/sdk/symbols/" target="_blank" rel="noopener">Ver documentación
-          ↗</a>
+          <span class="flecha" aria-hidden="true"><i>↗</i><i>↗</i></span></a>
       </div>
     </aside>
     <main class="main">
@@ -1346,7 +1407,7 @@
         <div class="toolbar"><span id="netStatus" style="font-size:11px;color:var(--muted)" class="hide-mobile">Cargando
             catálogo…</span><button type="button" class="tool-btn icon-only" id="themeToggle" title="Cambiar tema"
             aria-label="Cambiar tema">☾</button><a class="tool-btn hide-mobile"
-            href="https://developer.apple.com/sf-symbols/" target="_blank" rel="noopener">Apple SF Symbols ↗</a><a
+            href="https://developer.apple.com/sf-symbols/" target="_blank" rel="noopener">Apple SF Symbols <span class="flecha" aria-hidden="true"><i>↗</i><i>↗</i></span></a><a
             class="tool-btn hide-mobile" href="https://github.com/luciano130605" target="_blank" rel="noopener">GitHub</a></div>
       </div>
       <div class="app-content">
@@ -1488,11 +1549,77 @@
       function glyphSrc(el, file) { const val = 'url("' + svgUrl(file) + '")'; el.style.setProperty('--icon-url', val) }
       function fmt(n) { return Number(n).toLocaleString('es-AR') }
       function toast(s) { const el = $('toast'); el.textContent = s; el.classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('visible'), 2200) }
-      async function copy(s) { try { await navigator.clipboard.writeText(s); toast('Copiado: ' + (s.length > 65 ? 'código Expo' : s)) } catch { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); try { document.execCommand('copy'); toast('Copiado: ' + (s.length > 65 ? 'código Expo' : s)) } catch { toast('No se pudo copiar automáticamente') } t.remove() } }
+      // ---- Movimiento ----
+      const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+      const CURVA = 'cubic-bezier(.165, .84, .44, 1)';
+      const TILDE = '<svg class="tilde" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.6 6.4 12 13 4.6"/></svg>';
+      function moverPildora(caja, animar = true) {
+        const activo = caja.querySelector('button.active'); if (!activo) return;
+        let p = caja.querySelector('.pildora');
+        if (!p) { p = document.createElement('span'); p.className = 'pildora'; p.setAttribute('aria-hidden', 'true'); caja.prepend(p); animar = false }
+        if (!animar) p.style.transition = 'none';
+        p.style.width = activo.offsetWidth + 'px'; p.style.height = activo.offsetHeight + 'px';
+        p.style.transform = `translate(${activo.offsetLeft}px, ${activo.offsetTop}px)`;
+        if (!animar) { p.offsetWidth; p.style.transition = '' }
+      }
+      function moverPildoras() { document.querySelectorAll('.segment').forEach(c => moverPildora(c)) }
+      const pildoraObs = new ResizeObserver(es => es.forEach(e => moverPildora(e.target, false)));
+      const avisos = new WeakMap();
+      function avisarCopiado(el, texto) {
+        const previo = avisos.get(el); if (previo) clearTimeout(previo.timer);
+        const original = previo ? previo.original : el.textContent;
+        if (!previo && el.tagName === 'BUTTON') el.style.minWidth = el.offsetWidth + 'px';
+        el.innerHTML = TILDE; el.append(texto); el.classList.add('listo');
+        avisos.set(el, { original, timer: setTimeout(() => { el.textContent = original; el.classList.remove('listo'); el.style.minWidth = ''; avisos.delete(el) }, 1500) });
+      }
+      // Posición de las tarjetas a la vista, para deslizarlas a su lugar nuevo después de filtrar.
+      function medirTarjetas() {
+        const antes = new Map(); if (quieto.matches) return antes;
+        for (const c of $('grid').children) { const b = c.getBoundingClientRect(); if (b.top > innerHeight) break; if (b.bottom > 0) antes.set(c.dataset.file, b) }
+        return antes;
+      }
+      function acomodarTarjetas(antes) {
+        if (quieto.matches || !antes.size) return;
+        const mover = [];
+        for (const c of $('grid').children) { const b = c.getBoundingClientRect(); if (b.top > innerHeight) break; if (b.bottom > 0) mover.push([c, b, antes.get(c.dataset.file)]) }
+        for (const [c, b, a] of mover) {
+          if (!a) c.animate([{ opacity: 0, scale: .96 }, { opacity: 1, scale: 1 }], { duration: 350, easing: CURVA });
+          else if (a.left !== b.left || a.top !== b.top) c.animate([{ translate: `${a.left - b.left}px ${a.top - b.top}px` }, { translate: '0px 0px' }], { duration: 500, easing: CURVA });
+        }
+      }
+      let viaje = null;
+      function terminarViaje() { if (!viaje) return; const v = viaje; viaje = null; v.anim.cancel(); v.el.remove(); $('detailGlyph').classList.remove('en-viaje') }
+      function viajarAlPanel(origen) {
+        terminarViaje(); if (!origen || quieto.matches) return;
+        const destino = $('detailGlyph'), panel = $('drawer');
+        const a = origen.getBoundingClientRect(), d = destino.getBoundingClientRect();
+        // El panel todavía está corrido: se descuenta para saber dónde va a quedar.
+        const corrido = panel.getBoundingClientRect().right - document.documentElement.clientWidth;
+        const x = d.left - corrido, el = document.createElement('span');
+        el.className = 'glyph viajero'; el.setAttribute('aria-hidden', 'true');
+        el.style.cssText = `left:${x}px;top:${d.top}px;width:${d.width}px;height:${d.height}px`;
+        el.style.setProperty('--icon-url', destino.style.getPropertyValue('--icon-url'));
+        document.body.append(el); destino.classList.add('en-viaje');
+        const dx = a.left + a.width / 2 - x - d.width / 2, dy = a.top + a.height / 2 - d.top - d.height / 2;
+        const anim = el.animate([
+          { transform: `translate(${dx}px, ${dy}px) scale(${a.width / d.width})`, backgroundColor: getComputedStyle(origen).backgroundColor },
+          { transform: 'none', backgroundColor: getComputedStyle(destino).backgroundColor }
+        ], { duration: 600, easing: CURVA, fill: 'both' });
+        viaje = { el, anim }; anim.onfinish = terminarViaje;
+      }
+      function cambiarTema(next) {
+        if (quieto.matches || !document.startViewTransition) return setTheme(next);
+        const raiz = document.documentElement; raiz.setAttribute('data-cambiando-tema', '');
+        const t = document.startViewTransition(() => setTheme(next)); temaActual = t;
+        t.finished.finally(() => { if (temaActual === t) raiz.removeAttribute('data-cambiando-tema') });
+      }
+      let temaActual = null;
+      async function copy(s, el, texto = 'Copiado') { if (await copiarTexto(s) && el) avisarCopiado(el, texto) }
+      async function copiarTexto(s) { try { await navigator.clipboard.writeText(s); toast('Copiado: ' + (s.length > 65 ? 'código Expo' : s)); return true } catch { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy') } catch { } t.remove(); toast(ok ? 'Copiado: ' + (s.length > 65 ? 'código Expo' : s) : 'No se pudo copiar automáticamente'); return ok } }
       function saveFav() { try { localStorage.setItem('symbol-studio-favs', JSON.stringify([...favorites])) } catch { } $('favStat').textContent = fmt(favorites.size) }
       const visObs = new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) { visObs.unobserve(e.target); const g = e.target.querySelector('.glyph'); if (g) glyphSrc(g, e.target.dataset.file) } } }, { rootMargin: '420px' });
       const moreObs = new IntersectionObserver(es => { if (es[0].isIntersecting && shown < filtered.length) renderMore() }, { rootMargin: '500px' });
-      function createNav() { const nav = $('nav'); nav.textContent = ''; for (const cat of CAT) { if (cat.id === 'travel') { const h = document.createElement('div'); h.className = 'navtitle'; h.textContent = 'Descubrir por tema'; nav.append(h) } else if (cat.id === 'all') { const h = document.createElement('div'); h.className = 'navtitle'; h.textContent = 'Biblioteca'; nav.append(h) } const b = document.createElement('button'); b.className = 'nav-item' + (cat.id === category ? ' active' : ''); b.type = 'button'; b.dataset.category = cat.id; b.innerHTML = '<span class="nav-sf" aria-hidden="true"></span><span class="nav-label"></span>'; glyphSrc(b.querySelector('.nav-sf'), cat.sf); b.querySelector('.nav-label').textContent = cat.label; if (cat.id === 'favorites') { const count = document.createElement('span'); count.className = 'nav-count'; count.textContent = favorites.size; b.append(count) } b.addEventListener('click', () => { category = cat.id; createNav(); filter(); window.scrollTo({ top: Math.min(window.scrollY, 560), behavior: 'smooth' }) }); nav.append(b) } }
+      function createNav() { const nav = $('nav'); if (nav.childElementCount) { nav.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.category === category)); nav.querySelector('.nav-count').textContent = favorites.size; moverPildora(nav); return } for (const cat of CAT) { if (cat.id === 'travel') { const h = document.createElement('div'); h.className = 'navtitle'; h.textContent = 'Descubrir por tema'; nav.append(h) } else if (cat.id === 'all') { const h = document.createElement('div'); h.className = 'navtitle'; h.textContent = 'Biblioteca'; nav.append(h) } const b = document.createElement('button'); b.className = 'nav-item' + (cat.id === category ? ' active' : ''); b.type = 'button'; b.dataset.category = cat.id; b.innerHTML = '<span class="nav-sf" aria-hidden="true"></span><span class="nav-label"></span>'; glyphSrc(b.querySelector('.nav-sf'), cat.sf); b.querySelector('.nav-label').textContent = cat.label; if (cat.id === 'favorites') { const count = document.createElement('span'); count.className = 'nav-count'; count.textContent = favorites.size; b.append(count) } b.addEventListener('click', () => { category = cat.id; createNav(); filter(); window.scrollTo({ top: Math.min(window.scrollY, 560), behavior: 'smooth' }) }); nav.append(b) } moverPildora(nav, false) }
       function createTopicSelect() { const select = $('topicSelect'); if (!select) return; for (const cat of CAT) { const option = document.createElement('option'); option.value = cat.id; option.textContent = cat.id === 'all' ? 'Todas las categorias' : cat.label; select.append(option) } select.addEventListener('change', () => { category = select.value; createNav(); filter() }) }
       function updateFilterUI(terms) { const cat = CAT.find(x => x.id === category) || CAT[0]; const parts = []; if (terms.length) parts.push('"' + $('search').value.trim() + '"'); if (terms.length > 1 && matchMode === 'any') parts.push('cualquier palabra'); if (category !== 'all') parts.push(cat.label); if (variant !== 'all') parts.push(variant === 'fill' ? 'rellenos' : 'contornos'); const active = parts.length > 0; $('topicSelect').value = category; $('filterLabel').textContent = active ? 'Filtros activos: ' + parts.join(' · ') : 'Explora toda la biblioteca'; $('filterHint').textContent = active ? fmt(filtered.length) + ' resultados disponibles' : 'Usa una categoria, estilo o palabra para acotar los resultados.'; $('resetInline').hidden = !active }
       function tokensOf(q) { return q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/\s+/).filter(Boolean) }
@@ -1501,12 +1628,13 @@
       function matchScore(name, terms, allowSimilar = false, matchAny = false) { if (!terms.length) return 0; let score = 0, hits = 0; for (const t of terms) { const syns = [t, ...(SYNS[t] || [])]; let best = Infinity; for (let i = 0; i < syns.length; i++) { const x = syns[i].replaceAll('.', '-'); const at = name.indexOf(x); if (at >= 0) best = Math.min(best, at * 1.2 + i * 12 + (name === x ? -24 : 0)) } if (best === Infinity && allowSimilar) best = fuzzyScore(name, t); if (best === Infinity) { if (!matchAny) return -1; continue } hits++; score += best } return hits ? score - (matchAny ? hits * 4 : 0) : -1 }
       const RECOMMENDED = ['airplane', 'airplane.departure', 'suitcase.rolling', 'luggage', 'map', 'mappin.and.ellipse', 'location', 'bed.double', 'calendar', 'cloud.sun', 'sun.max', 'square.on.square', 'plus.square.on.square', 'doc.on.doc', 'slider.horizontal.3', 'slider.vertical.3', 'gearshape', 'square.and.pencil', 'square.and.arrow.up', 'creditcard', 'wallet.pass', 'bell', 'message', 'figure.walk', 'car', 'tram', 'ticket', 'heart', 'person.crop.circle', 'photo', 'backpack', 'globe.americas', 'book', 'star', 'bookmark', 'eye', 'moon.stars', 'checkmark.circle', 'magnifyingglass'].map(x => x.replaceAll('.', '-'));
       const RANK = new Map(RECOMMENDED.map((x, i) => [x, i]));
-      function filter() { const terms = tokensOf($('search').value); const collect = allowSimilar => { const results = []; for (const name of all) { if (category === 'favorites' && !favorites.has(nativeName(name))) continue; const cat = CAT.find(x => x.id === category); if (cat?.rx && !cat.rx.test(nativeName(name))) continue; const filled = /(-fill)(-|$)/.test(name); if (variant === 'fill' && !filled) continue; if (variant === 'outline' && filled) continue; const score = matchScore(name, terms, allowSimilar, matchMode === 'any'); if (score >= 0) results.push([name, score]) } return results }; let arr = collect(false); showingSimilar = false; if (!arr.length && terms.length) { arr = collect(true); showingSimilar = true } const sort = $('sort').value; arr.sort((a, b) => sort === 'az' ? a[0].localeCompare(b[0]) : sort === 'za' ? b[0].localeCompare(a[0]) : terms.length ? (a[1] - b[1] || a[0].length - b[0].length) : ((RANK.get(a[0]) ?? 999) - (RANK.get(b[0]) ?? 999) || a[0].localeCompare(b[0]))); filtered = arr.map(x => x[0]); shown = 0; $('grid').replaceChildren(); $('resultStat').textContent = fmt(filtered.length); const cat = CAT.find(x => x.id === category) || CAT[0]; $('crumb').textContent = cat.label; $('sectionTitle').textContent = showingSimilar ? 'Iconos similares' : terms.length ? 'Resultados de búsqueda' : category === 'all' ? 'Explorar símbolos' : cat.label; $('sectionSubtitle').textContent = showingSimilar ? 'No hubo coincidencias exactas: mostramos nombres parecidos a tu búsqueda.' : fmt(filtered.length) + ' coincidencias · Clic para copiar · Clic derecho para vista previa'; $('empty').hidden = loading || filtered.length > 0; renderMore() }
-      function renderMore() { updateFilterUI(tokensOf($('search').value)); if (shown >= filtered.length) { $('loadStatus').textContent = filtered.length ? 'Mostrando los ' + fmt(filtered.length) + ' símbolos filtrados' : ''; return } const end = Math.min(shown + CARD_BATCH, filtered.length), frag = document.createDocumentFragment(); for (let i = shown; i < end; i++) { const file = filtered[i], name = nativeName(file), card = document.createElement('article'); card.className = 'symbol-card'; card.tabIndex = 0; card.role = 'button'; card.setAttribute('aria-label', 'Copiar ' + name + '. Clic derecho para vista previa.'); card.title = 'Clic: copiar nombre · Clic derecho: vista previa'; card.dataset.file = file; const hint = document.createElement('span'); hint.className = 'card-copy'; hint.textContent = 'copiar'; const holder = document.createElement('div'); holder.className = 'glyph-holder'; const g = document.createElement('span'); g.className = 'glyph'; g.style.setProperty('--icon-size', size + 'px'); holder.append(g); const title = document.createElement('div'); title.className = 'name'; title.textContent = name; const fav = document.createElement('button'); fav.type = 'button'; fav.className = 'fav' + (favorites.has(name) ? ' is-fav' : ''); fav.setAttribute('aria-label', 'Favorito: ' + name); fav.textContent = favorites.has(name) ? '★' : '☆'; fav.addEventListener('click', ev => { ev.stopPropagation(); toggleFav(name); fav.textContent = favorites.has(name) ? '★' : '☆'; fav.classList.toggle('is-fav', favorites.has(name)) }); card.append(hint, fav, holder, title); card.addEventListener('click', () => copy(name)); card.addEventListener('contextmenu', ev => { ev.preventDefault(); openDetail(file) }); card.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); copy(name) } if (ev.key === 'F2') { ev.preventDefault(); openDetail(file) } }); frag.append(card); visObs.observe(card) } $('grid').append(frag); shown = end; $('loadStatus').textContent = 'Mostrando ' + fmt(shown) + ' de ' + fmt(filtered.length) + ' · Deslizá para ver más' }
+      let reuso = new Map();
+      function filter() { const antes = medirTarjetas(); const terms = tokensOf($('search').value); const collect = allowSimilar => { const results = []; for (const name of all) { if (category === 'favorites' && !favorites.has(nativeName(name))) continue; const cat = CAT.find(x => x.id === category); if (cat?.rx && !cat.rx.test(nativeName(name))) continue; const filled = /(-fill)(-|$)/.test(name); if (variant === 'fill' && !filled) continue; if (variant === 'outline' && filled) continue; const score = matchScore(name, terms, allowSimilar, matchMode === 'any'); if (score >= 0) results.push([name, score]) } return results }; let arr = collect(false); showingSimilar = false; if (!arr.length && terms.length) { arr = collect(true); showingSimilar = true } const sort = $('sort').value; arr.sort((a, b) => sort === 'az' ? a[0].localeCompare(b[0]) : sort === 'za' ? b[0].localeCompare(a[0]) : terms.length ? (a[1] - b[1] || a[0].length - b[0].length) : ((RANK.get(a[0]) ?? 999) - (RANK.get(b[0]) ?? 999) || a[0].localeCompare(b[0]))); filtered = arr.map(x => x[0]); shown = 0; reuso = new Map([...$('grid').children].map(c => [c.dataset.file, c])); $('grid').replaceChildren(); $('resultStat').textContent = fmt(filtered.length); const cat = CAT.find(x => x.id === category) || CAT[0]; $('crumb').textContent = cat.label; $('sectionTitle').textContent = showingSimilar ? 'Iconos similares' : terms.length ? 'Resultados de búsqueda' : category === 'all' ? 'Explorar símbolos' : cat.label; $('sectionSubtitle').textContent = showingSimilar ? 'No hubo coincidencias exactas: mostramos nombres parecidos a tu búsqueda.' : fmt(filtered.length) + ' coincidencias · Clic para copiar · Clic derecho para vista previa'; $('empty').hidden = loading || filtered.length > 0; renderMore(); reuso.clear(); moverPildoras(); acomodarTarjetas(antes) }
+      function renderMore() { updateFilterUI(tokensOf($('search').value)); if (shown >= filtered.length) { $('loadStatus').textContent = filtered.length ? 'Mostrando los ' + fmt(filtered.length) + ' símbolos filtrados' : ''; return } const end = Math.min(shown + CARD_BATCH, filtered.length), frag = document.createDocumentFragment(); for (let i = shown; i < end; i++) { const file = filtered[i], name = nativeName(file), previa = reuso.get(file); if (previa) { frag.append(previa); if (!previa.querySelector('.glyph').style.getPropertyValue('--icon-url')) visObs.observe(previa); continue } const card = document.createElement('article'); card.className = 'symbol-card'; card.tabIndex = 0; card.role = 'button'; card.setAttribute('aria-label', 'Copiar ' + name + '. Clic derecho para vista previa.'); card.title = 'Clic: copiar nombre · Clic derecho: vista previa'; card.dataset.file = file; const hint = document.createElement('span'); hint.className = 'card-copy'; hint.textContent = 'copiar'; const holder = document.createElement('div'); holder.className = 'glyph-holder'; const g = document.createElement('span'); g.className = 'glyph'; g.style.setProperty('--icon-size', size + 'px'); holder.append(g); const title = document.createElement('div'); title.className = 'name'; title.textContent = name; const fav = document.createElement('button'); fav.type = 'button'; fav.className = 'fav' + (favorites.has(name) ? ' is-fav' : ''); fav.setAttribute('aria-label', 'Favorito: ' + name); fav.textContent = favorites.has(name) ? '★' : '☆'; fav.addEventListener('click', ev => { ev.stopPropagation(); toggleFav(name); fav.textContent = favorites.has(name) ? '★' : '☆'; fav.classList.toggle('is-fav', favorites.has(name)); fav.classList.toggle('recien', favorites.has(name)) }); card.append(hint, fav, holder, title); card.addEventListener('click', () => copy(name, hint, 'copiado')); card.addEventListener('contextmenu', ev => { ev.preventDefault(); openDetail(file, g) }); card.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); copy(name, hint, 'copiado') } if (ev.key === 'F2') { ev.preventDefault(); openDetail(file, g) } }); frag.append(card); visObs.observe(card) } $('grid').append(frag); shown = end; $('loadStatus').textContent = 'Mostrando ' + fmt(shown) + ' de ' + fmt(filtered.length) + ' · Deslizá para ver más' }
       function toggleFav(name) { favorites.has(name) ? favorites.delete(name) : favorites.add(name); saveFav(); createNav(); if (category === 'favorites') filter(); if (selected === name) $('favDetail').textContent = favorites.has(name) ? 'Guardado' : 'Guardar' }
       function expoSnippet(name) { return `import { SymbolView } from 'expo-symbols';\n\n<SymbolView\n  name="${name}"\n  size={24}\n  tintColor="#7C95FF"\n/>` }
-      function openDetail(file) { selected = nativeName(file); $('detailName').textContent = selected; $('symbolCode').textContent = selected; $('expoCode').textContent = expoSnippet(selected); $('favDetail').textContent = favorites.has(selected) ? 'Guardado' : 'Guardar'; glyphSrc($('detailGlyph'), file); $('drawer').classList.add('visible'); $('drawer').setAttribute('aria-hidden', 'false'); $('veil').classList.add('visible'); document.body.style.overflow = 'hidden'; $('closeDrawer').focus() }
-      function closeDetail() { $('drawer').classList.remove('visible'); $('drawer').setAttribute('aria-hidden', 'true'); $('veil').classList.remove('visible'); document.body.style.overflow = '' }
+      function openDetail(file, origen) { selected = nativeName(file); $('detailName').textContent = selected; $('symbolCode').textContent = selected; $('expoCode').textContent = expoSnippet(selected); $('favDetail').textContent = favorites.has(selected) ? 'Guardado' : 'Guardar'; glyphSrc($('detailGlyph'), file); $('drawer').scrollTop = 0; viajarAlPanel(origen); $('drawer').classList.add('visible'); $('drawer').setAttribute('aria-hidden', 'false'); $('veil').classList.add('visible'); document.body.style.overflow = 'hidden'; $('closeDrawer').focus() }
+      function closeDetail() { terminarViaje(); $('drawer').classList.remove('visible'); $('drawer').setAttribute('aria-hidden', 'true'); $('veil').classList.remove('visible'); document.body.style.overflow = '' }
       function setTheme(next) { mode = next; const isLight = next === 'light'; document.body.classList.toggle('light', isLight); document.documentElement.style.colorScheme = next; const toggle = $('themeToggle'); toggle.setAttribute('aria-label', isLight ? 'Activar tema oscuro' : 'Activar tema claro'); toggle.setAttribute('aria-pressed', String(!isLight)); toggle.title = toggle.getAttribute('aria-label'); document.querySelector('meta[name="theme-color"]').setAttribute('content', isLight ? '#ffffff' : '#0b0b0c'); try { localStorage.setItem('symbol-studio-theme-v2', JSON.stringify(next)) } catch { } }
       const FALLBACK = Array.from(new Set(STARTER.trim().split(/\s+/).map(x => x.replaceAll('.', '-'))));
       async function loadCatalog() { loading = true; $('netStatus').textContent = 'Cargando catálogo…'; for (const u of CATALOG_URLS) { try { const res = await fetch(u, { cache: 'default' }); if (!res.ok) throw Error('HTTP ' + res.status); const txt = await res.text(); const names = txt.split(/\r?\n/).map(s => s.trim()).filter(s => /^[a-z0-9][a-z0-9._-]*$/.test(s)); if (names.length < 3000) throw Error('Lista incompleta'); all = Array.from(new Set(names)); loadedSource = u; break } catch (err) { console.warn('No disponible:', u, err) } } if (!all.length) { all = FALLBACK; $('netStatus').textContent = 'Modo limitado · Reintentá con internet'; toast('No se pudo cargar el catálogo completo: se muestran ejemplos') } else { $('netStatus').textContent = fmt(all.length) + ' símbolos · en línea' } loading = false; $('totalStat').textContent = fmt(all.length); createNav(); filter() }
@@ -1518,12 +1646,13 @@
       document.querySelectorAll('[data-match]').forEach(b => b.addEventListener('click', () => { matchMode = b.dataset.match; document.querySelectorAll('[data-match]').forEach(x => x.classList.toggle('active', x === b)); filter() }));
       document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { category = 'all'; $('search').value = b.dataset.query; createNav(); filter(); $('search').focus() }));
       $('previewSize').addEventListener('input', e => { size = Number(e.target.value); document.querySelectorAll('.symbol-card .glyph').forEach(el => el.style.setProperty('--icon-size', size + 'px')) });
-      $('themeToggle').addEventListener('click', () => setTheme(mode === 'dark' ? 'light' : 'dark'));
+      $('themeToggle').addEventListener('click', () => cambiarTema(mode === 'dark' ? 'light' : 'dark'));
       $('closeDrawer').addEventListener('click', closeDetail); $('veil').addEventListener('click', closeDetail);
-      $('copyName').addEventListener('click', () => selected && copy(selected)); $('copyExpo').addEventListener('click', () => selected && copy(expoSnippet(selected)));
+      $('copyName').addEventListener('click', () => selected && copy(selected, $('copyName'))); $('copyExpo').addEventListener('click', () => selected && copy(expoSnippet(selected), $('copyExpo')));
       $('favDetail').addEventListener('click', () => { if (!selected) return; toggleFav(selected); document.querySelectorAll('.symbol-card').forEach(card => { if (nativeName(card.dataset.file) === selected) { const b = card.querySelector('.fav'); b.textContent = favorites.has(selected) ? '★' : '☆'; b.classList.toggle('is-fav', favorites.has(selected)) } }) });
       $('resetFilters').addEventListener('click', () => { category = 'all'; variant = 'all'; matchMode = 'all'; $('search').value = ''; $('sort').value = 'relevant'; document.querySelectorAll('[data-variant]').forEach(b => b.classList.toggle('active', b.dataset.variant === 'all')); document.querySelectorAll('[data-match]').forEach(b => b.classList.toggle('active', b.dataset.match === 'all')); createNav(); filter() });
       document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); closeDetail(); $('search').focus(); $('search').select() } if (e.key === 'Escape') { if ($('drawer').classList.contains('visible')) closeDetail(); else { $('search').blur() } } });
+      document.querySelectorAll('.segment').forEach(c => { moverPildora(c, false); pildoraObs.observe(c) }); pildoraObs.observe($('nav'));
       moreObs.observe($('sentinel')); saveFav(); setTheme(mode); createTopicSelect(); createNav(); all = FALLBACK; $('totalStat').textContent = '…'; loading = true; filter(); loadCatalog();
     })();
   </script>
